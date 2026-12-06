@@ -245,7 +245,7 @@ class HypothesisRun(Base):
     is_ai_generated: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    prompt_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    prompt_version: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=utcnow
     )
@@ -321,7 +321,7 @@ class ExpressionCheck(Base):
     is_ai_generated: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
-    prompt_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    prompt_version: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=utcnow
     )

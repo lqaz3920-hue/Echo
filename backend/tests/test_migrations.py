@@ -6,6 +6,8 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, text
 
+from app.ai.prompts import EXPRESSION_PROMPT_VERSION, HYPOTHESIS_PROMPT_VERSION
+
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
@@ -67,22 +69,24 @@ def test_alembic_upgrade_from_empty_database(tmp_path) -> None:
             revision = connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-        assert revision == "20261206_0012"
+        assert revision == "20261206_0013"
         assert "external_calls" in tables
         assert "demo_case" in {column["name"] for column in inspector.get_columns("events")}
 
         hypothesis_columns = {
-            column["name"]
+            column["name"]: column["type"]
             for column in inspector.get_columns("hypothesis_runs")
         }
         expression_columns = {
-            column["name"]
+            column["name"]: column["type"]
             for column in inspector.get_columns("expression_checks")
         }
         assert "analysis_run_id" in hypothesis_columns
         assert "analysis_fingerprint" in hypothesis_columns
         assert "analysis_run_id" in expression_columns
         assert "analysis_fingerprint" in expression_columns
+        assert hypothesis_columns["prompt_version"].length >= len(HYPOTHESIS_PROMPT_VERSION)
+        assert expression_columns["prompt_version"].length >= len(EXPRESSION_PROMPT_VERSION)
     finally:
         engine.dispose()
 
