@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: unfinished-relations-judge
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: unfinished-relations-judge-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_SEEDED_RESULTS
+        value: "false"
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_JSON_MODE
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: ZHIHU_ACCESS_SECRET
+        sync: false
+      - key: LLM_FREE_ONLY_CONFIRMED
+        sync: false
+      - key: ZHIHU_FREE_ONLY_CONFIRMED
+        sync: false
+      - key: PREVIEW_LLM_CALL_LIMIT
+        sync: false
+      - key: PREVIEW_ZHIHU_CALL_LIMIT
+        sync: false
+
+databases:
+  - name: unfinished-relations-judge-db
+    plan: free
+    region: singapore
+    ipAllowList: []

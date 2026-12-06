@@ -410,7 +410,8 @@ class OpenAICompatibleLLM(LLMClient):
         attempts = self.settings.llm_max_retries + 1
         for attempt in range(attempts):
             reserve_preview_call(
-                self.settings.preview_call_ledger, "llm", self.settings.preview_llm_call_limit
+                self.settings.preview_call_ledger, "llm", self.settings.preview_llm_call_limit,
+                database_url=self.settings.database_url,
             )
             try:
                 response = await client.post(url, headers=headers, json=payload)

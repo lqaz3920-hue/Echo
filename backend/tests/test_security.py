@@ -84,6 +84,18 @@ def test_production_cookie_has_secure_flag() -> None:
     assert "SameSite=lax" in header
 
 
+def test_cloud_database_url_can_supply_the_production_call_ledger() -> None:
+    settings = Settings(
+        app_env="production",
+        debug=False,
+        cookie_secure=True,
+        session_secret="x" * 48,
+        database_url="postgresql://example.test/preview",
+        **{**PRODUCTION_APIS, "preview_call_ledger": None},
+    )
+    assert settings.database_url == "postgresql+psycopg://example.test/preview"
+
+
 @pytest.mark.parametrize(
     "override",
     [

@@ -125,6 +125,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_security_settings(self) -> "Settings":
+        if self.database_url.startswith(("postgresql://", "postgres://")):
+            self.database_url = "postgresql+psycopg://" + self.database_url.split("://", 1)[1]
         if self.llm_mode.strip().lower() not in {"mock", "real"}:
             raise ValueError("LLM_MODE must be one of: mock, real")
         if self.zhihu_mode.strip().lower() not in {"mock", "real"}:
@@ -157,7 +159,11 @@ class Settings(BaseSettings):
                 raise ValueError("Production needs a model credential that can be used by application backends")
             if not self.llm_free_only_confirmed or not self.zhihu_free_only_confirmed:
                 raise ValueError("Production requires confirmation of both providers' free-only limits")
-            if self.preview_call_ledger is None or not self.preview_llm_call_limit or not self.preview_zhihu_call_limit:
+            has_call_ledger = (
+                self.preview_call_ledger is not None
+                or self.database_url.startswith("postgresql+")
+            )
+            if not has_call_ledger or not self.preview_llm_call_limit or not self.preview_zhihu_call_limit:
                 raise ValueError("Production requires a call ledger and positive limits for both providers")
         return self
 

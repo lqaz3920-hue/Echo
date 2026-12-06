@@ -67,7 +67,10 @@ class HttpZhihuSearchClient(ZhihuSearchClient):
                 raise AppError("ZHIHU_FREE_QUOTA_UNKNOWN", "暂时无法确认知乎免费额度。", status_code=503)
             if remaining <= 0:
                 raise AppError("ZHIHU_FREE_QUOTA_EMPTY", "知乎免费搜索额度已用完。", status_code=429)
-            reserve_preview_call(self.settings.preview_call_ledger, "zhihu", limit)
+            reserve_preview_call(
+                self.settings.preview_call_ledger, "zhihu", limit,
+                database_url=self.settings.database_url,
+            )
         return await client.get(url, params=params, headers=headers)
 
     async def search(self, query: str, count: int) -> ZhihuSearchResult:

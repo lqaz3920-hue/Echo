@@ -67,7 +67,8 @@ def test_alembic_upgrade_from_empty_database(tmp_path) -> None:
             revision = connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-        assert revision == "20261206_0011"
+        assert revision == "20261206_0012"
+        assert "external_calls" in tables
         assert "demo_case" in {column["name"] for column in inspector.get_columns("events")}
 
         hypothesis_columns = {
